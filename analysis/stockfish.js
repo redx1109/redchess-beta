@@ -3,7 +3,7 @@
    ══════════════════════════════════════════════════════════════ */
 let stockfish = null;
 let sfReady   = false;
-const SF_DEPTH = 15;
+const SF_DEPTH = 30;
 
 function initStockfish() {
     try {
@@ -40,8 +40,8 @@ function evalPosition(fen, onLiveEval) {
 
                 if (+d > best.depth) {
                     best.depth = +d;
-                    if (cp !== undefined) best.cp   = +cp;
-                    if (mt !== undefined) best.mate = +mt;
+                    best.cp   = cp !== undefined ? +cp : null;
+                    best.mate = mt !== undefined ? +mt : null;
 
                     if (onLiveEval) {
                         onLiveEval(best.cp, best.mate, isWhiteTurn, best.depth);

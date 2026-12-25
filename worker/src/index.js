@@ -15,7 +15,6 @@ const TC_PRESETS = {
 };
 
 const ALLOWED_ORIGINS = [
-  'https://beta.redchess.workers.dev',
   'https://redchesss.vercel.app'
 ];
 
@@ -167,7 +166,10 @@ export class Hub {
 
   handleEvent(ws, event, data) {
     const meta = this.sockets.get(ws) || {};
-
+    if (event.startsWith('game:')) {
+      const room = this.rooms.get(data.roomId);
+      if (room && meta.username !== room.white && meta.username !== room.black) return;
+    }
     switch (event) {
       case 'player:online': {
         const username = data.username;
@@ -253,7 +255,6 @@ export class Hub {
       }
       case 'game:drawAccept': {
         this.sendToRoom(data.roomId, 'game:over', { reason: 'draw' });
-        this.send(meta.username, 'game:over', { reason: 'draw' });
         this.rooms.delete(data.roomId);
         break;
       }
@@ -267,7 +268,7 @@ export class Hub {
   handleDisconnect(ws) {
     const meta = this.sockets.get(ws) || {};
     this.sockets.delete(ws);
-    if (meta.username) {
+    if (meta.username && this.byUsername.get(meta.username) === ws) {
       this.byUsername.delete(meta.username);
       this.removeFromAllQueues(meta.username);
       this.broadcastAll('player:count_changed', {});

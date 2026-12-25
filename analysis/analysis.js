@@ -228,6 +228,7 @@ async function runAnalysis() {
         entry.cp       = result.cp;
         entry.cpWhite  = (positions[i].fen.split(" ")[1] === "b" ? -1 : 1) * (result.cp ?? 0);  // raw White-POV cp — always matches eval bar
         entry.mate     = result.mate;
+        entry.mateWhite = result.mate == null ? null : (positions[i].fen.split(" ")[1] === "b" ? -1 : 1) * result.mate;
         entry.bestMove = result.bestMove;
 
         // ── Per-move classification (skip position 0 — no previous move) ──

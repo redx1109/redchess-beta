@@ -75,7 +75,15 @@ function updateEvalBar(cp, mate, isWhiteTurn) {
     const labelTop = document.getElementById("evalLabelTop");
     const labelBot = document.getElementById("evalLabelBot");
     if (!fill) return;
-
+    if (mate === 0) {
+        const whiteWon = !isWhiteTurn;
+        fill.style.height = whiteWon ? "97%" : "3%";
+        labelBot.textContent = whiteWon ? "1-0" : "";
+        labelTop.textContent = whiteWon ? "" : "0-1";
+        labelBot.style.color = "#1a1814";
+        labelTop.style.color = "#f0e8d0";
+        return;
+    }
     // ── Step 1: normalise to White's POV ────────────────────────────────────
     // If your engine reports from the side-to-move's perspective (most UCI
     // engines in "go" mode report from the engine's POV), flip when Black moves.

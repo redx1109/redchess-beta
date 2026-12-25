@@ -165,7 +165,7 @@ function createDragEl(src, startX, startY) {
     const size = getDragSize();
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
     const liftY = isTouch ? size * 1.7 : size * 0.72;
-
+    if (isTouch) navigator.vibrate?.(10);
     const hitEl  = document.elementFromPoint(startX, startY);
     const hitSq  = hitEl?.closest("[data-row]");
     _dragPiece   = hitSq?.querySelector(".piece") ?? null;
@@ -176,7 +176,7 @@ function createDragEl(src, startX, startY) {
         img.src       = src;
         img.className = "anim-ghost";
     }
-
+    img.className = "drag-piece";
     document.body.appendChild(img);
 
     img.style.cssText = `
@@ -349,8 +349,6 @@ function _dragLoop(now) {
     const size = getDragSize();
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
     const liftY = isTouch ? size * 1.7 : size * 0.72;
-    if (isTouch) navigator.vibrate?.(10);
-    if (isTouch) navigator.vibrate?.(10);
     const t = (now - _dragT0) / 1000;
 
     _dragVX *= 0.82;

@@ -410,7 +410,7 @@ function showMoveDetail(idx, positions, analysisData, isWhiteTurn) {
     // We deliberately ignore isWhiteTurn here: the eval bar may flip internally,
     // but the text eval display always uses the engine's raw White-POV number.
     const displayCp = data.cpWhite !== undefined ? data.cpWhite : data.cp;
-    evEl.textContent = "Eval: " + formatEval(displayCp, data.mate);
+    evEl.textContent = data.mate === 0 ? "Checkmate" : "Eval: " + formatEval(displayCp, data.mateWhite);
     const prevData = analysisData[idx - 1] || {};
     if (prevData.bestMove && prevData.bestMove.length >= 4) {
         try {

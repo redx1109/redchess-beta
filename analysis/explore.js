@@ -344,7 +344,7 @@ function classifyExploreMove(moveResult, isWhite, from, to) {
                 if (sqEl) {
                     const validIcons = new Set([
                         "brilliant","great","best","good","book",
-                        "inaccuracy","mistake","blunder","miss","forced"
+                        "inaccuracy","mistake","blunder","miss","forced","excellent", "tricky",
                     ]);
                     const iconName = validIcons.has(cls) ? cls : "good";
                     const icon     = document.createElement("img");
