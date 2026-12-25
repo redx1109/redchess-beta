@@ -57,6 +57,9 @@
 }
 .piece.check-flash { animation:checkPieceFlash .65s ease-out forwards }
 .board-check-shake { animation:boardShake .42s cubic-bezier(.36,.07,.19,.97) both }
+@media (pointer: coarse) {
+    .dh-fill { inset:-50%; border-radius:50%; animation:none; background:rgba(201,168,76,.35) }
+}
 </style>`);
 })();
 
@@ -161,7 +164,7 @@ function getDragSize() {
 function createDragEl(src, startX, startY) {
     const size = getDragSize();
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    const liftY = isTouch ? size * 0.5 : size * 0.72;
+    const liftY = isTouch ? size * 1.7 : size * 0.72;
 
     const hitEl  = document.elementFromPoint(startX, startY);
     const hitSq  = hitEl?.closest("[data-row]");
@@ -182,7 +185,7 @@ function createDragEl(src, startX, startY) {
         object-fit:contain; pointer-events:none;
         z-index:1000; transform-origin:50% 50%;
         will-change:transform,filter;
-        transform:translate(${startX - size/2}px,${startY - liftY}px) scale(1.22);
+        transform:translate(${startX - size/2}px,${startY - liftY}px) scale(${isTouch ? 2 : 1.22})
         filter:drop-shadow(0 18px 36px rgba(0,0,0,.85))
                drop-shadow(0 6px 12px rgba(0,0,0,.6))
                drop-shadow(0 0 16px rgba(201,168,76,.45));
@@ -345,13 +348,15 @@ function _dragLoop(now) {
 
     const size = getDragSize();
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    const liftY = isTouch ? size * 0.5 : size * 0.72;
+    const liftY = isTouch ? size * 1.7 : size * 0.72;
+    if (isTouch) navigator.vibrate?.(10);
+    if (isTouch) navigator.vibrate?.(10);
     const t = (now - _dragT0) / 1000;
 
     _dragVX *= 0.82;
     const tilt         = Math.max(-14, Math.min(14, _dragVX * 1.2));
     const breatheY     = Math.sin(t * 3.8) * 2.8;
-    const breatheScale = 1.22 + Math.sin(t * 3.8) * 0.018;
+    const breatheScale = (isTouch ? 2 : 1.22) + Math.sin(t * 3.8) * 0.018;
     const breatheTilt  = tilt + Math.sin(t * 2.1) * 0.8;
 
     dragEl.style.transform = `translate(${_curX - size/2}px,${_curY - liftY + breatheY}px) scale(${breatheScale}) rotate(${breatheTilt}deg)`;
