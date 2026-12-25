@@ -13,6 +13,23 @@ function isNearlyBest(played, wpAfterPlayed, wpAfter) {
 
 const CLASS_IMG_PATH = "./move_classification/";
 
+function isTricky(cls, fenBefore, move, prevMove) {
+    if ((cls !== "good" && cls !== "inaccuracy") || !move) return false;
+    if (move.captured && prevMove?.captured && prevMove.to === move.to) return false;
+    const back = move.color === "w" ? move.to[1] < move.from[1] : move.to[1] > move.from[1];
+    if (back && !move.captured) return false;
+    const c = new Chess(fenBefore);
+    if (!c.move({ from: move.from, to: move.to, promotion: move.promotion || "q" })) return false;
+    const val = PIECE_VALUES[move.promotion || move.piece];
+    if (val >= 3 && val > (PIECE_VALUES[move.captured] || 0) &&
+        c.moves({ verbose: true }).some(m => m.to === move.to && PIECE_VALUES[m.piece] < val)) return true;
+    const p = c.fen().split(" ");
+    p[1] = move.color; p[3] = "-";
+    const next = new Chess(p.join(" ")).moves({ verbose: true });
+    if (next.some(m => m.san.includes("#"))) return true;
+    return next.filter(m => m.from === move.to && m.captured &&
+        (m.captured === "k" || PIECE_VALUES[m.captured] > val)).length >= 2;
+}
 // ─── Opening Book Lookup ───────────────────────────────────────────────────────
 // Converts a full FEN string into a normalised EPD key and looks it up in
 // OPENING_BOOK (defined in openings.js). Returns the opening name string or
@@ -117,37 +134,21 @@ function playerWinProb(cp, isWhite, rating = 1500) {
 //
 // @param {object} move  – chess.js verbose move: { piece, captured?, flags?, isQuietSacrifice? }
 // @returns {boolean}
+function exchangeGain(c, sq) {
+    const m = c.moves({ verbose: true }).filter(x => x.to === sq && x.captured)
+        .sort((a, b) => (PIECE_VALUES[a.piece] || 99) - (PIECE_VALUES[b.piece] || 99))[0];
+    if (!m) return 0;
+    c.move(m);
+    const gain = Math.max(0, PIECE_VALUES[m.captured] - exchangeGain(c, sq));
+    c.undo();
+    return gain;
+}
+
 function detectSacrifice(move, evalBefore, evalAfter, chess) {
-    if (!move) return false;
-
-    const piece = move.promotion ? move.promotion : move.piece;
-    const movingVal = PIECE_VALUES[piece] ?? 0;
-
-    if (movingVal < 3) return false;
-
-    if (move.captured) {
-        const capturedVal = PIECE_VALUES[move.captured] ?? 0;
-        const opponentColor = move.color === 'w' ? 'b' : 'w';
-
-        // check if captured piece was protected by opponent
-        const wasProtected = chess
-            ? isSquareDefended(chess, move.to, opponentColor)
-            : false;
-
-        // taking unprotected piece = NOT a sacrifice
-        if (!wasProtected) return false;
-
-        // minor piece for pawn (protected)
-        if (move.captured === 'p') return true;
-
-        // rook for minor, queen for rook/minor (protected)
-        if (movingVal > capturedVal + 1) return true;
-    }
-
-    // quiet sacrifice
-    if (!move.captured && move.isQuietSacrifice === true) return true;
-
-    return false;
+    if (!move || !chess || move.promotion || PIECE_VALUES[move.piece] < 3) return false;
+    const c = new Chess(chess.fen());
+    if (c.moves().length === 1 || !c.move({ from: move.from, to: move.to })) return false;
+    return exchangeGain(c, move.to) - (PIECE_VALUES[move.captured] || 0) >= 2;
 }
 
 // ─── Nearly- move check ───────────────────────────────────────────────────
@@ -273,7 +274,9 @@ function classifyMove(cpBefore, cpAfter, isWhite, moveIdx, playedMove, bestMove,
     if (
         nearlyBest            &&
         detectSacrifice(move, evalBefore, evalAfter, chess) &&
-        evalLoss <= 0.50   
+        evalLoss <= 0.50      &&
+        wpBefore < 0.90       &&   // not already crushing
+        wpAfter  >= 0.45           // not worse off afterwards  
     ) return "brilliant";
 
     // ── Great Move (!) ────────────────────────────────────────────────────────
@@ -469,7 +472,7 @@ function buildClassSummary(analysisData) {
     wrap.style.display = "flex";
 
     // Display order matches chess.com's game review summary panel
-    const order = ["brilliant","great","best","excellent","good","book","inaccuracy","mistake","blunder","miss"];
+    const order = ["brilliant","great","tricky","book","best","excellent","good","inaccuracy","mistake","blunder","miss"];
     for (const cls of order) {
         if (!counts[cls]) continue;
         const row = document.createElement("div");
@@ -502,6 +505,7 @@ function buildClassSummary(analysisData) {
 const CLS_HIGHLIGHT = {
     brilliant:  { color: '#1BADA6', opacity: 0.82 },
     great:      { color: '#5C8BB0', opacity: 0.80 },
+    tricky:     { color: '#9B59D0', opacity: 0.78 },
     best:       { color: '#7FC97A', opacity: 0.78 },
     excellent:  { color: '#96C964', opacity: 0.70 },
     good:       { color: '#A3C86E', opacity: 0.62 },

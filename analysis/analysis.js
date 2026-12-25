@@ -20,10 +20,11 @@ function isSquareDefended(chess, square, byColor) {
 const CLASSIFICATIONS = [
     { name: "brilliant",  label: "Brilliant"  },
     { name: "great",      label: "Great"      },
+    { name: "tricky",     label: "Tricky"     },
+    { name: "book",       label: "Book"       }, 
     { name: "best",       label: "Best"       },
     { name: "excellent",  label: "Excellent"  },
     { name: "good",       label: "Good"       },
-    { name: "book",       label: "Book"       },
     { name: "inaccuracy", label: "Inaccuracy" },
     { name: "mistake",    label: "Mistake"    },
     { name: "blunder",    label: "Blunder"    },
@@ -204,7 +205,10 @@ async function runAnalysis() {
     };
 
     const total = positions.length;
-
+    let lastBook = 0;
+    for (let i = 1; i < total && i <= 30; i++) {
+        if (isBookPosition(positions[i].fen)) lastBook = i;
+    }
     // ── Main loop ────────────────────────────────────────────────────────────
     for (let i = 0; i < total; i++) {
         if (!isAnalysing) break;
@@ -222,7 +226,7 @@ async function runAnalysis() {
         // Store engine output
         const entry = analysisData[i];
         entry.cp       = result.cp;
-        entry.cpWhite  = result.cp ?? 0;  // raw White-POV cp — always matches eval bar
+        entry.cpWhite  = (positions[i].fen.split(" ")[1] === "b" ? -1 : 1) * (result.cp ?? 0);  // raw White-POV cp — always matches eval bar
         entry.mate     = result.mate;
         entry.bestMove = result.bestMove;
 
@@ -249,7 +253,7 @@ const cpBeforeWP = sideBefore === 'b' ? -cpPrev : cpPrev;
 const cpAfterWP  = sideAfter  === 'b' ? -cpNow  : cpNow;
 const playerRating = isWhite ? whiteRating : blackRating;
 const chess = new Chess(positions[i - 1]?.fen || "start");           
-const cls = classifyMove(
+let cls = classifyMove(
     cpBeforeWP,
     cpAfterWP,
     isWhite,
@@ -262,7 +266,8 @@ const cls = classifyMove(
     playerRating,// playerRating — swap for actual rating if you have it
     chess
 );
-           
+if (isTricky(cls, fenBefore, positions[i].move, positions[i-1].move)) cls = "tricky";     
+if (i <= lastBook) cls = "book";    
 const acc = moveAccuracy(cpBeforeWP, cpAfterWP, isWhite, cls, playerRating);
 
 entry.fenAfter       = fenAfter;

@@ -28,9 +28,17 @@ function buildCoordLabels() {
 }
 
 const CLS_COLOR = {
-    brilliant:"#1baca6", great:"#5c8a3c", best:"#7FC97A",
-    excellent:"#96C964", good:"#A3C86E", book:"#A88650",
-    inaccuracy:"#F6C833", mistake:"#F0874A", blunder:"#E44E4E", miss:"#E84D39"
+    brilliant:"#1baca6",
+    great:"#5c8a3c", 
+    tricky:"#9B59D0",
+    book:"#A88650",
+    best:"#7FC97A",
+    excellent:"#96C964", 
+    good:"#A3C86E", 
+    inaccuracy:"#F6C833", 
+    mistake:"#F0874A", 
+    blunder:"#E44E4E", 
+    miss:"#E84D39"
 };
 
 function buildMobileStrip() {
@@ -129,7 +137,6 @@ if (r === 7) {
     fileLabel.textContent = boardFlipped ? String.fromCharCode(104 - c) : String.fromCharCode(97 + c);
     fileLabel.style.cssText = `
         position:absolute;bottom:2px;right:3px;
-        font-family:'Cinzel',serif;font-size:9px;font-weight:600;
         color:${(row + col) % 2 === 0 ? '#b58863' : '#f0d9b5'};
         pointer-events:none;z-index:3;line-height:1;
     `;

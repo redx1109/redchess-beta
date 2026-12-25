@@ -19,7 +19,7 @@ function buildShadowPicker() {
 // ─── Load saved settings ───────────────────────────────────────────────────────
 
 const saved = JSON.parse(localStorage.getItem("chessSettings") || "{}");
-let selectedBoard = saved.board     || BOARDS[0];
+let selectedBoard = saved.board     || "green";
 let selectedPiece = saved.piece     || PIECES[0];
 let selectedMoveStyle = saved.moveStyle || MOVE_STYLES[2];
 let selectedShadow = saved.shadow     || SHADOWS[0];
