@@ -1,0 +1,55 @@
+/* Red Chess: homepage-style hover for every page */
+@media (hover: hover) {
+  :is(.primary-btn, .review-btn, .ghost-btn, .start-btn, .analyze-btn, .resign-btn, .draw-btn,
+      .bot-btn, .bot-card, .color-opt, .tc-btn, .tc-none-btn, .online-tc-btn, .lobby-btn,
+      .lobby-btn-ghost, .lobby-btn-sm, .lobby-card, .lobby-tab, .game-card, .rc-challenge-btn, .board-card,
+      .back-btn, .back-link, .stats-back-btn, .lobby-back, .nav-btn, .x-btn) {
+    transition: translate .22s ease, box-shadow .22s ease, border-color .22s ease,
+                background-color .22s ease, color .22s ease;
+  }
+
+  /* lift + gold glow */
+  :is(.primary-btn, .review-btn, .ghost-btn, .start-btn, .analyze-btn, .resign-btn, .draw-btn,
+      .bot-btn, .bot-card, .color-opt, .tc-btn, .tc-none-btn, .online-tc-btn, .lobby-btn,
+      .lobby-btn-ghost, .lobby-btn-sm, .lobby-card, .lobby-tab, .game-card, .rc-challenge-btn, .board-card,
+      .back-btn, .back-link, .stats-back-btn, .lobby-back, .nav-btn, .x-btn):hover:not(:disabled) {
+    translate: 0 -3px;
+    box-shadow: 0 0 36px rgba(212,168,67,.22), 0 0 80px rgba(212,168,67,.08),
+                inset 0 0 30px rgba(212,168,67,.06) !important;
+  }
+
+  /* shine sweep (bigger buttons and cards only) */
+  :is(.primary-btn, .ghost-btn, .start-btn, .analyze-btn, .bot-card,
+      .lobby-btn, .lobby-card, .game-card, .rc-challenge-btn) {
+    position: relative; overflow: hidden;
+  }
+  .review-btn { overflow: hidden;
+  }
+  :is(.primary-btn, .review-btn, .ghost-btn, .start-btn, .analyze-btn, .bot-card,
+      .lobby-btn, .lobby-card, .game-card, .rc-challenge-btn)::before {
+    content: ''; position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(212,168,67,.18), transparent);
+    transition: left .55s ease; pointer-events: none;
+  }
+  :is(.primary-btn, .review-btn, .ghost-btn, .start-btn, .analyze-btn, .bot-card,
+      .lobby-btn, .lobby-card, .game-card, .rc-challenge-btn):hover:not(:disabled)::before {
+    left: 170%;
+  }
+}
+
+@media (hover: hover) {
+  .mode-row .play-bots-btn {
+    position: relative; overflow: hidden;
+    transition: translate .22s, box-shadow .22s, border-color .22s, color .22s;
+  }
+  .mode-row .play-bots-btn:hover {
+    translate: 0 -3px; color: #fff; border-color: #d4a843;
+    box-shadow: 0 0 36px rgba(212,168,67,.22), 0 0 80px rgba(212,168,67,.08), inset 0 0 30px rgba(212,168,67,.06);
+  }
+  .mode-row .play-bots-btn::before {
+    inset: auto; top: 0; left: -120%; min-width: 0; width: 55%; height: 100%; opacity: 1;
+    background: linear-gradient(90deg, transparent, rgba(212,168,67,.18), transparent);
+    transition: left .55s ease; pointer-events: none;
+  }
+  .mode-row .play-bots-btn:hover::before { left: 170%; }
+}
