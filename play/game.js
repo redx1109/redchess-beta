@@ -135,12 +135,12 @@ const boardShadow = settings.shadow    || "on";
 // ─── Sounds ────────────────────────────────────────────────────────────────────
 
 const sounds = {
-    move:    new Audio("../../sounds/move.mp3"),
-    capture: new Audio("../../sounds/capture.mp3"),
+    move:    new Audio("/sounds/move.mp3"),
+    capture: new Audio("/sounds/capture.mp3"),
 };
 function playSound(name) {
     sounds[name].currentTime = 0;
-    sounds[name].play();
+    sounds[name].play().catch(() => {});
 }
 
 // ─── DOM ───────────────────────────────────────────────────────────────────────
@@ -282,7 +282,8 @@ function applyMove(fromRow, fromCol, toRow, toCol) {
                 if (boardState[r][c] && boardState[r][c][0] === next)
                     allMoves.push(...getLegalMoves(boardState, r, c, castling, enPassant));
 
-        if (allMoves.length === 0) {
+        if (allMoves.length === 0) {            
+            renderBoard();
             if (inCheck(boardState, next)) {
                 endGame(`Checkmate — ${_getPlayerName(next === 'w' ? 'b' : 'w')} wins`);
             } else {
