@@ -406,9 +406,8 @@ document.addEventListener("pointerup", (e) => {
             el.style.transform  = `translate3d(${cx - size/2}px, ${cy - size/2}px, 0) scale(1.0) rotate(0deg)`;
             el.style.filter     = "drop-shadow(0 4px 8px rgba(0,0,0,0.55))";
             setTimeout(() => {
-                el.style.transition = "opacity 0.1s";
-                el.style.opacity    = "0";
-                setTimeout(() => { el.remove(); doMove(); }, 110);
+                doMove();
+                requestAnimationFrame(() => requestAnimationFrame(() => el.remove()));
             }, 100);
         } else {
             el.remove();
@@ -511,7 +510,7 @@ function renderBoard() {
                 img.src           = `../../pieces/${pieceFolder}/${piece}.png`;
                 img.className     = "piece";
                 img.draggable     = false;
-                img.decoding      = "async";
+                img.decoding      = "sync";
                 img.fetchPriority = "high";
 
                 // FIX 2: use _isRestrictedTurn() so online games also restrict
